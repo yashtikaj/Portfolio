@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>Yashtika Jaiswal | Full Stack & UI Engineering</title>
+<style>
+  :root {
+    --ink: #172338;
+    --muted: #627087;
+    --navy: #101b2d;
+    --blue: #4169e1;
+    --teal: #1a9a91;
+    --line: #e4e9f0;
+    --paper: #ffffff;
+    --wash: #f4f7fb;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--wash);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--blue); }
+  .page { width: min(1080px, calc(100% - 36px)); margin: 36px auto; }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(30px, 6vw, 66px);
+    color: #fff;
+    border-radius: 26px;
+    background: linear-gradient(120deg, #101b2d 0%, #1c3150 62%, #245c68 100%);
+    box-shadow: 0 20px 55px rgba(16, 27, 45, .15);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 320px; height: 320px;
+    right: -110px; top: -150px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 50%;
+    box-shadow: 0 0 0 34px rgba(255,255,255,.035), 0 0 0 72px rgba(255,255,255,.025);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    margin-bottom: 15px; color: #a9d9d8;
+    font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 25px; height: 2px; background: #70d2c7; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.7rem); line-height: 1.05; letter-spacing: -.055em; }
+  .hero-role { margin: 16px 0 0; color: #d9e6f3; font-size: clamp(1.05rem, 2.5vw, 1.35rem); font-weight: 600; }
+  .hero-copy { max-width: 720px; margin: 22px 0 0; color: #d1dbea; font-size: 1.02rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 27px; color: #e7eef7; font-size: .92rem; }
+  .hero-meta a { border-bottom: 1px solid rgba(255,255,255,.35); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 10px 17px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.35); color: white; font-weight: 750; font-size: .9rem;
+    cursor: pointer; background: rgba(255,255,255,.08);
+  }
+  .button.primary { color: var(--navy); background: #fff; border-color: #fff; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr); gap: 22px; margin-top: 22px; align-items: start; }
+  .main-column, .side-column { display: grid; gap: 22px; }
+  .card {
+    padding: 27px 29px; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 19px; box-shadow: 0 8px 25px rgba(29, 48, 76, .035);
+  }
+  .section-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 1.12rem; letter-spacing: -.02em; }
+  .section-heading::before { content: ""; width: 4px; height: 22px; border-radius: 4px; background: linear-gradient(var(--blue), var(--teal)); }
+  .summary { margin: 0; color: #46546a; }
+  .timeline { display: grid; gap: 23px; }
+  .job { position: relative; padding-left: 20px; border-left: 2px solid #e5ebf4; }
+  .job::before { content: ""; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px #e9f6f4; }
+  .job-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .job h3 { margin: 0; font-size: 1rem; }
+  .date { color: var(--blue); font-size: .82rem; font-weight: 800; white-space: nowrap; }
+  .job-role { margin: 3px 0 10px; color: var(--muted); font-size: .9rem; font-weight: 650; }
+  ul { margin: 0; padding-left: 19px; color: #4b596e; }
+  li { margin: 6px 0; padding-left: 2px; }
+  .highlight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .highlight {
+    padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe;
+  }
+  .highlight strong { display: block; color: var(--blue); font-size: 1.65rem; line-height: 1.2; letter-spacing: -.04em; }
+  .highlight span { display: block; margin-top: 6px; color: #59677c; font-size: .86rem; line-height: 1.45; }
+  .project { padding: 15px 0; border-top: 1px solid var(--line); }
+  .project:first-of-type { padding-top: 0; border-top: 0; }
+  .project h3 { margin: 0 0 5px; font-size: .98rem; }
+  .project p { margin: 0; color: #59677c; font-size: .9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 7px 10px; border-radius: 8px; color: #34445d; background: #f0f4fa; font-size: .81rem; font-weight: 650; }
+  .skill-group + .skill-group { margin-top: 17px; }
+  .skill-group h3 { margin: 0 0 9px; color: #68768a; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+  .detail-list { display: grid; gap: 13px; color: #4b596e; font-size: .9rem; }
+  .detail-list strong { display: block; color: var(--ink); font-size: .88rem; }
+  .contact-links { display: grid; gap: 11px; }
+  .contact-link { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; color: #46546a; font-size: .9rem; }
+  .contact-icon { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 9px; color: var(--blue); background: #edf2ff; font-size: .78rem; font-weight: 850; }
+  footer { padding: 25px 0 8px; text-align: center; color: #8792a3; font-size: .8rem; }
+  @media (max-width: 760px) {
+    .page { width: min(100% - 22px, 620px); margin: 11px auto; }
+    .hero { padding: 30px 23px; border-radius: 19px; }
+    .layout { grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+    .main-column, .side-column { gap: 15px; }
+    .card { padding: 22px 20px; border-radius: 16px; }
+    .hero-meta { display: grid; gap: 8px; }
+  }
+  @media (max-width: 420px) {
+    .highlight-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .highlight { padding: 12px; }
+    .highlight strong { font-size: 1.4rem; }
+    .job-top { display: block; }
+    .date { display: block; margin-top: 3px; }
+  }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 100%; margin: 0; }
+    .hero { padding: 28px 32px; border-radius: 12px; box-shadow: none; }
+    .hero::after, .hero-actions, footer { display: none !important; }
+    .layout { grid-template-columns: 1.6fr .9fr; gap: 12px; margin-top: 12px; }
+    .main-column, .side-column { gap: 12px; }
+    .card { padding: 16px; border-radius: 10px; box-shadow: none; break-inside: avoid; }
+    .job, .project, .highlight { break-inside: avoid; }
+    a { text-decoration: none; }
+    .hero-meta a { border: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">Professional Profile</div>
+    <h1>Yashtika<br>Jaiswal</h1>
+    <p class="hero-role">Full Stack Development · UI Engineering · Technical Leadership</p>
+    <p class="hero-copy">
+      UI Tech Lead with 9+ years of experience building enterprise-scale web applications and leading
+      high-performing frontend teams. Experienced in Angular architecture, scalable UI platforms and
+      performance optimization, with current hands-on full-stack development across .NET and Angular.
+      Uses AI-assisted tools to support day-to-day engineering and feature enhancements.
+    </p>
+    <div class="hero-meta">
+      <span>Pune, Maharashtra, India</span>
+      <a href="mailto:yashtikaverma18@gmail.com">yashtikaverma18@gmail.com</a>
+      <a href="tel:+919821781957">+91 98217 81957</a>
+      <a href="https://linkedin.com/in/yashtikajaiswal" target="_blank" rel="noopener">LinkedIn Profile ↗</a>
+    </div>
+    <div class="hero-actions">
+      <button class="button primary" onclick="window.print()">Print / Save as PDF</button>
+      <a class="button" href="mailto:yashtikaverma18@gmail.com">Contact Me</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="main-column">
+      <section class="card">
+        <h2 class="section-heading">Professional Summary</h2>
+        <p class="summary">
+          UI Tech Lead with 9+ years of experience building enterprise-scale web applications and leading
+          high-performing frontend teams. Expert in Angular architecture (v9, v12, v15, v18), scalable UI
+          platforms, and performance optimization. Proven track record of improving application
+          performance, reducing defects, and accelerating development using reusable component libraries,
+          AI-assisted developer tools, and AI adoption to accelerate feature enhancements.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Work Experience</h2>
+        <div class="timeline">
+          <article class="job">
+            <div class="job-top"><h3>Caizin, Pune</h3><span class="date">Apr 2026 – Present</span></div>
+            <p class="job-role">Full Stack Developer / Technical Lead</p>
+            <ul>
+              <li>Independently drive full-stack application development using .NET and Angular, taking ownership of assigned features from requirement understanding through implementation and release.</li>
+              <li>Engage directly with business stakeholders to clarify requirements, understand workflows, assess impacts, and translate business needs into actionable technical tasks.</li>
+              <li>Contribute across the complete delivery lifecycle, including requirement analysis, sprint planning, task estimation, development, testing coordination, release preparation, and delivery.</li>
+              <li>Build and enhance application functionality across the .NET backend and Angular frontend, ensuring cohesive integration and maintainable implementation.</li>
+              <li>Coordinate application builds and deployment activities using TeamCity and Octopus Deploy, supporting controlled promotion of changes across environments.</li>
+              <li>Take ownership of assigned deliverables, track progress and dependencies, proactively address implementation issues, and communicate delivery status to relevant stakeholders.</li>
+              <li>Develop and troubleshoot C# backend functionality across controllers, REST APIs, business logic, models, repositories and data access; validate AI-assisted implementations through code review and debugging.</li>
+              <li>Implement GET APIs with request parameter validation and integrate them with Angular components; enhance existing features and create new components.</li>
+              <li>Investigate production incidents and P1 release issues, coordinate with business users during UAT, and recommend timely resolution approaches.</li>
+              <li>Use direct SQL queries for application data access; work with AWS Secrets Manager to create, update, configure and retrieve secrets, and send messages to SQS queues and SNS topics.</li>
+              <li>Use the internal AI tool to generate unit test cases, identify defects and validate existing code.</li>
+              <li>Leverage the organisation’s internally developed AI tool in day-to-day engineering activities, including feature enhancements, code understanding, and code reviews; validate recommendations for correctness and maintainability.</li>
+            </ul>
+          </article>
+          <article class="job">
+            <div class="job-top"><h3>CitiusTech</h3><span class="date">Nov 2022 – Mar 2026</span></div>
+            <p class="job-role">UI Lead / Frontend Engineering Lead</p>
+            <ul>
+              <li>Led frontend development for enterprise healthcare platforms, partnering with architects to align implementation with overall system design.</li>
+              <li>Owned UI architecture decisions with a focus on scalability, maintainability, and performance across multiple modules.</li>
+              <li>Built and enhanced applications using Angular (v12, v15, v18), TypeScript, RxJS, HTML5, and CSS3.</li>
+              <li>Introduced reusable component patterns and modular architecture; reviewed code, mentored team members, and reinforced engineering standards.</li>
+              <li>Improved application performance by approximately 30% through bundle optimization, lazy loading, and efficient rendering strategies.</li>
+              <li>Supported CI/CD workflows and Agile ceremonies, including sprint planning and backlog refinement; contributed to reducing UI defects by approximately 25%.</li>
+            </ul>
+          </article>
+          <article class="job">
+            <div class="job-top"><h3>Capgemini</h3><span class="date">Feb 2018 – Oct 2022</span></div>
+            <p class="job-role">Technical Lead, UI / Frontend</p>
+            <ul>
+              <li>Delivered scalable enterprise frontend solutions using Angular, TypeScript, JavaScript, HTML5, CSS3, and RxJS.</li>
+              <li>Collaborated with cross-functional teams to integrate frontend modules with backend services and APIs.</li>
+              <li>Applied design patterns and modular development approaches to improve maintainability; contributed to approximately 20% performance improvement through component and rendering optimization.</li>
+              <li>Participated in peer reviews, Agile planning and sprint execution, and supported CI/CD using Git, Jenkins, and AWS.</li>
+            </ul>
+          </article>
+          <article class="job">
+            <div class="job-top"><h3>Xee Design</h3><span class="date">Oct 2017 – Feb 2018</span></div>
+            <p class="job-role">Web Development Trainee</p>
+            <ul>
+              <li>Built and maintained websites using WordPress, HTML, CSS, and JavaScript; assisted with deployment and hosting configurations using cPanel.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Key Projects & Delivery Highlights</h2>
+        <article class="project">
+          <h3>Full-Stack Application Development</h3>
+          <p>Current role at Caizin: independently develop and enhance application features across .NET services and Angular interfaces, from requirement clarification through testing coordination and release delivery.</p>
+        </article>
+        <article class="project">
+          <h3>Build, Deployment & Release Delivery</h3>
+          <p>Coordinate application build and deployment activities through TeamCity and Octopus Deploy, supporting structured releases across environments.</p>
+        </article>
+        <article class="project">
+          <h3>Enterprise UI Performance & Reusable Architecture</h3>
+          <p>Built modular Angular solutions and reusable component patterns; contributed to approximately 30% improvement in UI load performance through bundle optimization, lazy loading, and component refactoring.</p>
+        </article>
+        <article class="project">
+          <h3>AI-Assisted Engineering Practices</h3>
+          <p>Use the organisation’s internal AI tool to support feature enhancements, code understanding, and code reviews, applying engineering judgement to validate suggestions.</p>
+        </article>
+      </section>
+    </main>
+
+    <aside class="side-column">
+      <section class="card">
+        <h2 class="section-heading">Core Achievements</h2>
+        <div class="highlight-grid">
+          <div class="highlight"><strong>30%</strong><span>Improved UI load performance</span></div>
+          <div class="highlight"><strong>25%</strong><span>Reduced UI defect rate</span></div>
+          <div class="highlight"><strong>5+</strong><span>Frontend developers led and mentored</span></div>
+          <div class="highlight"><strong>9+</strong><span>Years of professional experience</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Skills</h2>
+        <div class="skill-group">
+          <h3>Full Stack</h3>
+          <div class="tags"><span class="tag">.NET Framework 4.8</span><span class="tag">ASP.NET MVC 5</span><span class="tag">Web API 2</span><span class="tag">Autofac</span><span class="tag">SQL Server</span><span class="tag">AWS Secrets Manager</span><span class="tag">SQS</span><span class="tag">SNS</span><span class="tag">C#</span><span class="tag">REST APIs</span><span class="tag">Full Stack Development</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Frontend</h3>
+          <div class="tags"><span class="tag">Angular 9–18</span><span class="tag">TypeScript</span><span class="tag">JavaScript ES6+</span><span class="tag">RxJS</span><span class="tag">HTML5</span><span class="tag">CSS3</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Architecture & Quality</h3>
+          <div class="tags"><span class="tag">Modular Architecture</span><span class="tag">Lazy Loading</span><span class="tag">Dependency Injection</span><span class="tag">Performance Optimization</span><span class="tag">Code Reviews</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Tools & Delivery</h3>
+          <div class="tags"><span class="tag">TeamCity</span><span class="tag">Octopus Deploy</span><span class="tag">Git</span><span class="tag">Jenkins</span><span class="tag">AWS CI/CD</span><span class="tag">AI Tools</span><span class="tag">Claude Code</span><span class="tag">Model Context Protocol</span><span class="tag">Agent Skills</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Leadership</h3>
+          <div class="tags"><span class="tag">Agile Scrum</span><span class="tag">Sprint Planning</span><span class="tag">Stakeholder Management</span><span class="tag">Requirements Gathering</span><span class="tag">End-to-End Delivery</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Education</h2>
+        <div class="detail-list">
+          <div><strong>Bachelor of Engineering</strong>Information Technology · University of Mumbai<br>July 2013 – May 2017</div>
+          <div><strong>HSC (12th)</strong>MES Junior College · May 2013</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Certifications & Awards</h2>
+        <div class="detail-list">
+          <div><strong>Introduction to Model Context Protocol</strong>Anthropic · May 2026</div>
+          <div><strong>Certificate of Completion of Introduction to Agent Skills</strong>Anthropic · May 2026</div>
+          <div><strong>Claude Code in Action</strong>Anthropic · May 2026</div>
+          <div><strong>Building with the Claude API</strong>Anthropic · May 2026</div>
+          <div><strong>L0 Aspiring UI Architect</strong>Capgemini</div>
+          <div><strong>Harvard Manage Mentor Training</strong>Decision Making, Presentation Skills, Team Creation</div>
+          <div><strong>Xtra Mile Award</strong>Capgemini · Jun 2022</div>
+          <div><strong>Star Awards</strong>Capgemini · Jan 2022, Mar 2022, Jun 2020</div>
+          <div><strong>Employee of the Month</strong>Capgemini · Jun 2020</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-heading">Contact</h2>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:yashtikaverma18@gmail.com"><span class="contact-icon">@</span>yashtikaverma18@gmail.com</a>
+          <a class="contact-link" href="tel:+919821781957"><span class="contact-icon">P</span>+91 98217 81957</a>
+          <a class="contact-link" href="https://linkedin.com/in/yashtikajaiswal" target="_blank" rel="noopener"><span class="contact-icon">in</span>linkedin.com/in/yashtikajaiswal</a>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <footer>Yashtika Jaiswal · Resume Portfolio</footer>
+</div>
+</body>
+</html>
