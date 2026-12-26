@@ -18,7 +18,18 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
+  #ambient-art { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; opacity: .92; }
+  #ambient-art .ambient-blob { transform-origin: center; opacity: .46; }
+  #ambient-art .ambient-line { fill: none; stroke: rgba(65,105,225,.17); stroke-width: 1.3; stroke-dasharray: 7 11; }
+  #ambient-art .ambient-node { fill: #1a9a91; opacity: .35; }
+  .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .8; }
+  .hero-art path { fill: none; stroke: rgba(164,225,228,.24); stroke-width: 1.2; }
+  .hero-art circle { fill: rgba(164,225,228,.65); }
+  @keyframes heroGlow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
   body {
+    isolation: isolate;
     margin: 0;
     color: var(--ink);
     background: var(--wash);
@@ -27,14 +38,15 @@
   }
   a { color: inherit; text-decoration: none; }
   a:hover { color: var(--blue); }
-  .page { width: min(1080px, calc(100% - 36px)); margin: 36px auto; }
+  .page { position: relative; z-index: 1; width: min(1080px, calc(100% - 36px)); margin: 36px auto; }
   .hero {
     position: relative;
     overflow: hidden;
     padding: clamp(30px, 6vw, 66px);
     color: #fff;
     border-radius: 26px;
-    background: linear-gradient(120deg, #101b2d 0%, #1c3150 62%, #245c68 100%);
+    background: linear-gradient(120deg, #101b2d, #1c3150, #245c68, #173b52);
+    background-size: 220% 220%; animation: heroGlow 16s ease-in-out infinite alternate;
     box-shadow: 0 20px 55px rgba(16, 27, 45, .15);
   }
   .hero::after {
@@ -52,12 +64,12 @@
     font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
   }
   .eyebrow::before { content: ""; width: 25px; height: 2px; background: #70d2c7; }
-  h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.7rem); line-height: 1.05; letter-spacing: -.055em; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.7rem); line-height: 1.05; letter-spacing: -.055em; white-space: nowrap; }
   .hero-role { margin: 16px 0 0; color: #d9e6f3; font-size: clamp(1.05rem, 2.5vw, 1.35rem); font-weight: 600; }
   .hero-copy { max-width: 720px; margin: 22px 0 0; color: #d1dbea; font-size: 1.02rem; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 27px; color: #e7eef7; font-size: .92rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 27px; color: #e7eef7; font-size: .92rem; }
   .hero-meta a { border-bottom: 1px solid rgba(255,255,255,.35); }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero-actions { display: none; }
   .button {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 10px 17px; border-radius: 999px;
@@ -65,12 +77,19 @@
     cursor: pointer; background: rgba(255,255,255,.08);
   }
   .button.primary { color: var(--navy); background: #fff; border-color: #fff; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr); gap: 22px; margin-top: 22px; align-items: start; }
-  .main-column, .side-column { display: grid; gap: 22px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr); gap: 28px; margin-top: 28px; align-items: start; }
+  .main-column, .side-column { display: grid; gap: 28px; align-content: start; min-width: 0; }
   .card {
-    padding: 27px 29px; background: var(--paper); border: 1px solid var(--line);
+    min-width: 0;
+    margin: 0;
+    padding: 30px 31px; background: var(--paper); border: 1px solid var(--line);
     border-radius: 19px; box-shadow: 0 8px 25px rgba(29, 48, 76, .035);
   }
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+  .metric-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .metric-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; color: #244b8d; background: #edf3ff; border: 1px solid #dce7ff; font-size: .78rem; font-weight: 800; }
+  .metric-chip strong { font-size: .95rem; color: var(--blue); }
   .section-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 1.12rem; letter-spacing: -.02em; }
   .section-heading::before { content: ""; width: 4px; height: 22px; border-radius: 4px; background: linear-gradient(var(--blue), var(--teal)); }
   .summary { margin: 0; color: #46546a; }
@@ -103,13 +122,48 @@
   .contact-link { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; color: #46546a; font-size: .9rem; }
   .contact-icon { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 9px; color: var(--blue); background: #edf2ff; font-size: .78rem; font-weight: 850; }
   footer { padding: 25px 0 8px; text-align: center; color: #8792a3; font-size: .8rem; }
+
+  /* A more editorial, dimensional portfolio surface */
+  body { background: radial-gradient(ellipse at 12% 22%, rgba(108,139,255,.10), transparent 34%), radial-gradient(ellipse at 88% 68%, rgba(26,154,145,.10), transparent 36%), #f2f5fa; }
+  #ambient-art { mix-blend-mode: multiply; }
+  #ambient-art .ambient-blob { filter: blur(1px); opacity: .7; }
+  #ambient-art .ambient-line { stroke: rgba(65,105,225,.20); stroke-width: 1.5; stroke-dasharray: 3 10; }
+  .scroll-progress { position: fixed; z-index: 20; inset: 0 0 auto; height: 3px; background: rgba(65,105,225,.10); }
+  .scroll-progress span { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#4169e1,#27b7a7,#8b70dc); }
+  .card { position:relative; overflow:hidden; background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,250,255,.96)); box-shadow:0 14px 36px rgba(29,48,76,.055), inset 0 1px 0 rgba(255,255,255,.95); transition:box-shadow .35s ease,border-color .35s ease; }
+  .card::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:linear-gradient(180deg,#6b8cff,#35b9a9,#a18bea); opacity:.0; transition:opacity .35s ease; }
+  .card.is-active::before, .card:hover::before { opacity:1; }
+  .card.is-active { border-color:rgba(93,126,220,.28); box-shadow:0 18px 42px rgba(29,48,76,.085), inset 0 1px 0 white; }
+  .section-heading { position:relative; padding-bottom:10px; }
+  .section-heading::after { content:""; position:absolute; left:16px; bottom:0; height:2px; width:42px; border-radius:3px; background:linear-gradient(90deg,var(--blue),var(--teal)); transform:scaleX(.35); transform-origin:left; transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+  .card.is-active .section-heading::after { transform:scaleX(1.8); }
+  .job { transition:transform .35s ease; }
+  .job:hover { transform:translateX(4px); }
+  .metric-chip { box-shadow:0 5px 14px rgba(65,105,225,.08); }
+  .highlight { position:relative; overflow:hidden; background:linear-gradient(135deg,#fff,#f1f6ff); transition:transform .35s ease,box-shadow .35s ease; }
+  .highlight:hover { transform:translateY(-5px); box-shadow:0 14px 26px rgba(65,105,225,.12); }
+  .tag { border:1px solid rgba(210,220,237,.72); transition:transform .22s ease,background .22s ease; }
+  .tag:hover { transform:translateY(-2px); background:#e7efff; }
+  .hero-actions { align-items:center; }
+  .icon-button { width:25px; min-height:25px; height:25px; padding:0; border:0; border-radius:6px; color:#dce9f5; background:transparent; cursor:pointer; display:inline-grid; place-items:center; opacity:.82; vertical-align:middle; transition:opacity .2s ease,transform .2s ease,background .2s ease; }
+  .icon-button svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-button:hover { opacity:1; transform:translateY(-2px); background:rgba(255,255,255,.16); }
+  
+  .scroll-cue { display:inline-flex; align-items:center; gap:9px; margin-top:26px; color:rgba(231,238,247,.72); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; }
+  .scroll-cue i { display:block; width:28px; height:1px; background:#70d2c7; transform-origin:left; animation:cueLine 1.8s ease-in-out infinite; }
+  @keyframes cueLine { 0%,100%{transform:scaleX(.45);opacity:.55} 50%{transform:scaleX(1);opacity:1} }
+  .ambient-contour { fill:none; stroke:rgba(79,113,205,.12); stroke-width:1.2; stroke-dasharray:5 9; }
+  .reveal { opacity:1; transform:none; }
+  .card.reveal { will-change:auto; }
+
   @media (max-width: 760px) {
+    h1 { white-space: normal; }
     .page { width: min(100% - 22px, 620px); margin: 11px auto; }
     .hero { padding: 30px 23px; border-radius: 19px; }
-    .layout { grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
-    .main-column, .side-column { gap: 15px; }
-    .card { padding: 22px 20px; border-radius: 16px; }
-    .hero-meta { display: grid; gap: 8px; }
+    .layout { grid-template-columns: 1fr; gap: 18px; margin-top: 18px; }
+    .main-column, .side-column { gap: 18px; }
+    .card { padding: 24px 21px; border-radius: 16px; }
+    .hero-meta { display: flex; gap: 9px 16px; }
   }
   @media (max-width: 420px) {
     .highlight-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -118,14 +172,20 @@
     .job-top { display: block; }
     .date { display: block; margin-top: 3px; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
   @media print {
     @page { size: A4; margin: 12mm; }
     body { background: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .page { width: 100%; margin: 0; }
     .hero { padding: 28px 32px; border-radius: 12px; box-shadow: none; }
-    .hero::after, .hero-actions, footer { display: none !important; }
-    .layout { grid-template-columns: 1.6fr .9fr; gap: 12px; margin-top: 12px; }
-    .main-column, .side-column { gap: 12px; }
+    .hero::after, .hero-art, #ambient-art, .scroll-progress, .hero-actions, .scroll-cue, footer { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .card { transform: none !important; }
+    .layout { grid-template-columns: 1.6fr .9fr; gap: 16px; margin-top: 16px; }
+    .main-column, .side-column { gap: 16px; }
     .card { padding: 16px; border-radius: 10px; box-shadow: none; break-inside: avoid; }
     .job, .project, .highlight { break-inside: avoid; }
     a { text-decoration: none; }
@@ -134,27 +194,46 @@
 </style>
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+<svg id="ambient-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ambientFillA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b8cff" stop-opacity=".22"/><stop offset="1" stop-color="#3cc7b7" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="ambientFillB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42b8ae" stop-opacity=".16"/><stop offset="1" stop-color="#7e9cff" stop-opacity=".07"/></linearGradient>
+  </defs>
+  <path id="morph-a" class="ambient-blob" fill="url(#ambientFillA)" d="M 170 130 C 280 20 440 70 480 190 C 520 310 410 390 280 360 C 150 330 60 240 170 130 Z"/>
+  <path id="morph-b" class="ambient-blob" fill="url(#ambientFillB)" d="M 1130 540 C 1230 420 1390 470 1410 600 C 1430 730 1300 830 1170 780 C 1040 730 1030 660 1130 540 Z"/>
+  <path id="morph-c" class="ambient-blob" fill="none" stroke="rgba(65,105,225,.15)" stroke-width="2" d="M 780 100 C 880 20 1010 90 1030 190 C 1050 290 930 330 850 280 C 770 230 680 180 780 100 Z"/>
+  <path class="ambient-line" d="M0 670 C260 520 390 790 650 650 S1080 470 1440 650"/>
+  <path class="ambient-contour" id="contour-one" d="M-80 430 C180 260 360 280 520 420 S860 620 1100 420 S1380 230 1540 360"/>
+  <path class="ambient-contour" id="contour-two" d="M-80 470 C180 300 360 320 520 460 S860 660 1100 460 S1380 270 1540 400"/>
+  <path class="ambient-contour" id="contour-three" d="M-80 510 C180 340 360 360 520 500 S860 700 1100 500 S1380 310 1540 440"/>
+  <path class="ambient-line" d="M0 240 C240 360 420 120 650 250 S1120 390 1440 190"/>
+  <circle class="ambient-node" cx="0" cy="0" r="5"><animateMotion dur="24s" repeatCount="indefinite" path="M0 670 C260 520 390 790 650 650 S1080 470 1440 650"/></circle>
+  <circle class="ambient-node" cx="0" cy="0" r="4"><animateMotion dur="31s" repeatCount="indefinite" path="M0 240 C240 360 420 120 650 250 S1120 390 1440 190"/></circle>
+</svg>
 <div class="page">
   <header class="hero">
+    <svg class="hero-art" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path id="hero-orbit-one" d="M620 480 C680 260 700 80 980 -20"/>
+      <path id="hero-orbit-two" d="M560 500 C760 310 780 140 1030 60"/>
+      <path d="M700 500 C790 340 860 250 1030 210" stroke-dasharray="4 9"/>
+      <g><circle cx="0" cy="0" r="4"><animateMotion dur="12s" repeatCount="indefinite" path="M620 480 C680 260 700 80 980 -20"/></circle></g>
+      <g><circle cx="0" cy="0" r="3"><animateMotion dur="16s" repeatCount="indefinite" path="M560 500 C760 310 780 140 1030 60"/></circle></g>
+    </svg>
     <div class="eyebrow">Professional Profile</div>
-    <h1>Yashtika<br>Jaiswal</h1>
+    <h1>Yashtika Jaiswal</h1>
     <p class="hero-role">Full Stack Development · UI Engineering · Technical Leadership</p>
     <p class="hero-copy">
-      UI Tech Lead with 9+ years of experience building enterprise-scale web applications and leading
-      high-performing frontend teams. Experienced in Angular architecture, scalable UI platforms and
-      performance optimization, with current hands-on full-stack development across .NET and Angular.
-      Uses AI-assisted tools to support day-to-day engineering and feature enhancements.
+      UI and Full Stack Engineering professional with 9+ years of experience delivering enterprise
+      applications, leading frontend teams, and driving engineering outcomes across the development lifecycle.
     </p>
     <div class="hero-meta">
       <span>Pune, Maharashtra, India</span>
       <a href="mailto:yashtikaverma18@gmail.com">yashtikaverma18@gmail.com</a>
-      <a href="tel:+919821781957">+91 98217 81957</a>
       <a href="https://linkedin.com/in/yashtikajaiswal" target="_blank" rel="noopener">LinkedIn Profile ↗</a>
+      <button class="icon-button" onclick="window.print()" aria-label="Download or save resume as PDF" title="Download / Save as PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg></button>
     </div>
-    <div class="hero-actions">
-      <button class="button primary" onclick="window.print()">Print / Save as PDF</button>
-      <a class="button" href="mailto:yashtikaverma18@gmail.com">Contact Me</a>
-    </div>
+    <div class="scroll-cue"><i></i> Explore my journey</div>
   </header>
 
   <div class="layout">
@@ -162,11 +241,13 @@
       <section class="card">
         <h2 class="section-heading">Professional Summary</h2>
         <p class="summary">
-          UI Tech Lead with 9+ years of experience building enterprise-scale web applications and leading
-          high-performing frontend teams. Expert in Angular architecture (v9, v12, v15, v18), scalable UI
-          platforms, and performance optimization. Proven track record of improving application
-          performance, reducing defects, and accelerating development using reusable component libraries,
-          AI-assisted developer tools, and AI adoption to accelerate feature enhancements.
+          UI and Full Stack Engineering professional with 9+ years of experience delivering enterprise-scale
+          web applications, leading and mentoring teams of 5+ developers, and owning technical delivery
+          across the software development lifecycle. Strong expertise in Angular architecture and UI
+          performance, complemented by hands-on full-stack development using C#, .NET, REST APIs, SQL Server,
+          and Angular. Contributed to approximately 30% improvement in UI load performance and 25% reduction
+          in UI defects through architecture, optimization, reusable components, and engineering practices.
+          Uses Agentic AI & tools to accelerate feature development, code reviews, and quality validation.
         </p>
       </section>
 
@@ -176,40 +257,43 @@
           <article class="job">
             <div class="job-top"><h3>Caizin, Pune</h3><span class="date">Apr 2026 – Present</span></div>
             <p class="job-role">Full Stack Developer / Technical Lead</p>
+						 <div class="metric-row"><span class="metric-chip">AI-Assisted Development</span><span class="metric-chip">Enterprise AI Orchestrator</span><span class="metric-chip">GitHub Copilot</span><span class="metric-chip">Claude</span><span class="metric-chip">Legacy Code Modernization</span></div>
             <ul>
               <li>Independently drive full-stack application development using .NET and Angular, taking ownership of assigned features from requirement understanding through implementation and release.</li>
               <li>Engage directly with business stakeholders to clarify requirements, understand workflows, assess impacts, and translate business needs into actionable technical tasks.</li>
               <li>Contribute across the complete delivery lifecycle, including requirement analysis, sprint planning, task estimation, development, testing coordination, release preparation, and delivery.</li>
               <li>Build and enhance application functionality across the .NET backend and Angular frontend, ensuring cohesive integration and maintainable implementation.</li>
-              <li>Coordinate application builds and deployment activities using TeamCity and Octopus Deploy, supporting controlled promotion of changes across environments.</li>
-              <li>Take ownership of assigned deliverables, track progress and dependencies, proactively address implementation issues, and communicate delivery status to relevant stakeholders.</li>
-              <li>Develop and troubleshoot C# backend functionality across controllers, REST APIs, business logic, models, repositories and data access; validate AI-assisted implementations through code review and debugging.</li>
-              <li>Implement GET APIs with request parameter validation and integrate them with Angular components; enhance existing features and create new components.</li>
+              <li>Take ownership of assigned deliverables, track progress and dependencies, proactively address implementation issues, and communicate delivery status to relevant stakeholders.</li
+              <li>Implement APIs with request parameter validation and integrate them with Angular components; enhance existing features and create new components.</li>
               <li>Investigate production incidents and P1 release issues, coordinate with business users during UAT, and recommend timely resolution approaches.</li>
-              <li>Use direct SQL queries for application data access; work with AWS Secrets Manager to create, update, configure and retrieve secrets, and send messages to SQS queues and SNS topics.</li>
-              <li>Use the internal AI tool to generate unit test cases, identify defects and validate existing code.</li>
-              <li>Leverage the organisation’s internally developed AI tool in day-to-day engineering activities, including feature enhancements, code understanding, and code reviews; validate recommendations for correctness and maintainability.</li>
+              <li>Work with AWS services including Secrets Manager for creating, updating, configuring and retrieving application secrets, Cognito for identity and authentication-related capabilities, and SQS/SNS for messaging integrations.</li>
+              <li>Work on environment configuration, build and deployment activities, troubleshooting, and release coordination using TeamCity and Octopus Deploy.</li>
+              <li>Use direct SQL queries for application data access and support secure, reliable integration between the application and its AWS services.</li>
+              <li>Experienced in integrating AI-driven development tools like GitHub Copilot and Claude into daily engineering workflows to enhance code quality, accelerate feature delivery, and streamline refactoring.</li>
+              <li>Leveraged the organization’s internal AI orchestrator for feature enhancements, code comprehension, and code reviews, ensuring all AI recommendations met correctness and maintainability standards.</li>
             </ul>
           </article>
           <article class="job">
             <div class="job-top"><h3>CitiusTech</h3><span class="date">Nov 2022 – Mar 2026</span></div>
             <p class="job-role">UI Lead / Frontend Engineering Lead</p>
+            <div class="metric-row"><span class="metric-chip"><strong>30%</strong> UI performance improvement</span><span class="metric-chip"><strong>25%</strong> fewer UI defects</span><span class="metric-chip"><strong>5+</strong> developers led / mentored</span></div>
             <ul>
-              <li>Led frontend development for enterprise healthcare platforms, partnering with architects to align implementation with overall system design.</li>
+              <li>Led frontend development for enterprise healthcare platforms and guided a team of 5+ developers, partnering with architects to align implementation with overall system design.</li>
               <li>Owned UI architecture decisions with a focus on scalability, maintainability, and performance across multiple modules.</li>
               <li>Built and enhanced applications using Angular (v12, v15, v18), TypeScript, RxJS, HTML5, and CSS3.</li>
               <li>Introduced reusable component patterns and modular architecture; reviewed code, mentored team members, and reinforced engineering standards.</li>
-              <li>Improved application performance by approximately 30% through bundle optimization, lazy loading, and efficient rendering strategies.</li>
-              <li>Supported CI/CD workflows and Agile ceremonies, including sprint planning and backlog refinement; contributed to reducing UI defects by approximately 25%.</li>
+              <li>Improved application load performance by approximately <strong>30%</strong> through bundle optimization, lazy loading, and efficient rendering strategies.</li>
+              <li>Contributed to approximately <strong>25% reduction in UI defects</strong> through code reviews, reusable patterns, and stronger engineering practices; supported CI/CD workflows, sprint planning, and backlog refinement.</li>
             </ul>
           </article>
           <article class="job">
             <div class="job-top"><h3>Capgemini</h3><span class="date">Feb 2018 – Oct 2022</span></div>
             <p class="job-role">Technical Lead, UI / Frontend</p>
+            <div class="metric-row"><span class="metric-chip"><strong>~20%</strong> UI performance improvement</span></div>
             <ul>
               <li>Delivered scalable enterprise frontend solutions using Angular, TypeScript, JavaScript, HTML5, CSS3, and RxJS.</li>
               <li>Collaborated with cross-functional teams to integrate frontend modules with backend services and APIs.</li>
-              <li>Applied design patterns and modular development approaches to improve maintainability; contributed to approximately 20% performance improvement through component and rendering optimization.</li>
+              <li>Applied design patterns and modular development approaches to improve maintainability; contributed to approximately <strong>20% performance improvement</strong> through component and rendering optimization.</li>
               <li>Participated in peer reviews, Agile planning and sprint execution, and supported CI/CD using Git, Jenkins, and AWS.</li>
             </ul>
           </article>
@@ -259,7 +343,7 @@
         <h2 class="section-heading">Skills</h2>
         <div class="skill-group">
           <h3>Full Stack</h3>
-          <div class="tags"><span class="tag">.NET Framework 4.8</span><span class="tag">ASP.NET MVC 5</span><span class="tag">Web API 2</span><span class="tag">Autofac</span><span class="tag">SQL Server</span><span class="tag">AWS Secrets Manager</span><span class="tag">SQS</span><span class="tag">SNS</span><span class="tag">C#</span><span class="tag">REST APIs</span><span class="tag">Full Stack Development</span></div>
+          <div class="tags"><span class="tag">.NET Framework 4.8</span><span class="tag">ASP.NET MVC 5</span><span class="tag">Web API 2</span><span class="tag">Autofac</span><span class="tag">SQL Server</span><span class="tag">AWS Secrets Manager</span><span class="tag">AWS Cognito</span><span class="tag">SQS</span><span class="tag">SNS</span><span class="tag">C#</span><span class="tag">REST APIs</span><span class="tag">Full Stack Development</span></div>
         </div>
         <div class="skill-group">
           <h3>Frontend</h3>
@@ -271,7 +355,7 @@
         </div>
         <div class="skill-group">
           <h3>Tools & Delivery</h3>
-          <div class="tags"><span class="tag">TeamCity</span><span class="tag">Octopus Deploy</span><span class="tag">Git</span><span class="tag">Jenkins</span><span class="tag">AWS CI/CD</span><span class="tag">AI Tools</span><span class="tag">Claude Code</span><span class="tag">Model Context Protocol</span><span class="tag">Agent Skills</span></div>
+          <div class="tags"><span class="tag">TeamCity</span><span class="tag">Octopus Deploy</span><span class="tag">DevOps Collaboration</span><span class="tag">Git</span><span class="tag">Jenkins</span><span class="tag">AWS CI/CD</span><span class="tag">AI Tools</span><span class="tag">Claude Code</span><span class="tag">Model Context Protocol</span><span class="tag">Agent Skills</span></div>
         </div>
         <div class="skill-group">
           <h3>Leadership</h3>
@@ -302,17 +386,57 @@
         </div>
       </section>
 
-      <section class="card">
-        <h2 class="section-heading">Contact</h2>
-        <div class="contact-links">
-          <a class="contact-link" href="mailto:yashtikaverma18@gmail.com"><span class="contact-icon">@</span>yashtikaverma18@gmail.com</a>
-          <a class="contact-link" href="tel:+919821781957"><span class="contact-icon">P</span>+91 98217 81957</a>
-          <a class="contact-link" href="https://linkedin.com/in/yashtikajaiswal" target="_blank" rel="noopener"><span class="contact-icon">in</span>linkedin.com/in/yashtikajaiswal</a>
-        </div>
-      </section>
+
     </aside>
   </div>
   <footer>Yashtika Jaiswal · Resume Portfolio</footer>
 </div>
+<script>
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress = document.querySelector('.scroll-progress span');
+  const cards = [...document.querySelectorAll('.card')];
+  const blobs = [document.getElementById('morph-a'), document.getElementById('morph-b')];
+  const contour = [...document.querySelectorAll('.ambient-contour')];
+  const shapes = [
+    [[170,130],[280,20],[440,70],[480,190],[520,310],[410,390],[280,360],[150,330],[60,240]],
+    [[180,170],[320,40],[470,130],[450,250],[430,370],[300,410],[190,340],[70,270],[70,190]],
+    [[130,190],[230,70],[420,40],[520,160],[560,280],[430,370],[270,390],[110,330],[40,250]],
+    [[190,110],[350,10],[500,110],[510,230],[490,350],[350,420],[220,350],[80,250],[70,150]]
+  ];
+  const shapesB = [
+    [[1130,540],[1230,420],[1390,470],[1410,600],[1430,730],[1300,830],[1170,780],[1040,730],[1030,660]],
+    [[1110,580],[1210,430],[1370,440],[1430,560],[1450,690],[1330,850],[1180,810],[1020,750],[1010,650]],
+    [[1160,510],[1280,390],[1410,500],[1390,640],[1400,760],[1260,820],[1130,760],[1050,680],[1060,580]],
+    [[1100,560],[1220,450],[1380,500],[1440,620],[1400,760],[1290,800],[1150,820],[1010,710],[1030,610]]
+  ];
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const pathData=p=>`M ${p[0][0]} ${p[0][1]} C ${p[1][0]} ${p[1][1]} ${p[2][0]} ${p[2][1]} ${p[3][0]} ${p[3][1]} C ${p[4][0]} ${p[4][1]} ${p[5][0]} ${p[5][1]} ${p[6][0]} ${p[6][1]} C ${p[7][0]} ${p[7][1]} ${p[8][0]} ${p[8][1]} ${p[0][0]} ${p[0][1]} Z`;
+  function interpolate(frames,phase){const n=frames.length,pos=((phase%n)+n)%n,i=Math.floor(pos),j=(i+1)%n,t=pos-i;return frames[i].map((v,k)=>[mix(v[0],frames[j][k][0],t),mix(v[1],frames[j][k][1],t)]);}
+  let latestY=0, ticking=false;
+  function render(){
+    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight), p=Math.min(1,latestY/max);
+    if(progress) progress.style.transform=`scaleX(${p})`;
+    const now=performance.now()*.000035;
+    blobs.forEach((blob,i)=>{if(blob){const phase=now*(.72+i*.12)+p*3.1+i*1.6;blob.setAttribute('d',pathData(interpolate(i?shapesB:shapes,phase)));blob.style.transform=`translate(${Math.sin(now+i)*18}px,${Math.cos(now*.8+i)*14}px)`;}});
+    contour.forEach((path,i)=>{path.style.transform=`translate(${Math.sin(now*.6+i)*24+p*(i-1)*34}px,${Math.cos(now*.45+i)*18-p*75}px) scale(${1+p*.025})`;});
+    cards.forEach((card,i)=>{
+      const r=card.getBoundingClientRect(), vh=innerHeight;
+      const center=(r.top+r.height*.5-vh*.5)/(vh*.65);
+      const proximity=Math.max(0,1-Math.min(1,Math.abs(center)));
+      card.classList.toggle('is-active',proximity>.58);
+      // Keep cards in normal document flow so section spacing remains consistent.
+    });
+    ticking=false;
+  }
+  function onScroll(){latestY=scrollY;if(!ticking){ticking=true;requestAnimationFrame(render);}}
+  window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});onScroll();
+  if(!reduceMotion && 'IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target);}}),{threshold:.12});
+    document.querySelectorAll('.hero,footer').forEach(el=>observer.observe(el));
+  }
+  if(reduceMotion){document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-visible'));}
+})();
+</script>
 </body>
 </html>
